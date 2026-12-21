@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jejak pajak keluarga pegawai</title>
+<meta name="claude:search" content="Simulator interaktif beban pajak sebuah keluarga pegawai di Indonesia: PPh 21, PPN, cukai, PBJT (restoran, bioskop, listrik, parkir, hotel), PBBKB, PKB dan opsen, PBB-P2, BBNKB, BPHTB, retribusi, PNBP, dan iuran wajib. Pengguna mengubah gaji, status PTKP, pola belanja, dan tarif daerah, lalu melihat tarif efektif berlapis, bagan siklus uang, rincian per jenis pungutan, dan grafik progresivitas. Mirip kalkulator beban fiskal rumah tangga atau tax footprint calculator.">
+<meta name="author" content="RumahPajak">
+<meta name="copyright" content="© 2026 RumahPajak. Hak cipta dilindungi undang-undang.">
+<!-- © 2026 RumahPajak. Seluruh hak cipta dilindungi berdasarkan UU 28/2014 tentang Hak Cipta. Dilarang menyalin, mengubah, atau mendistribusikan ulang kode dan konten halaman ini tanpa izin tertulis dari RumahPajak. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e7f4ec);--mute:light-dark(#545862,#9db3a6);--line:light-dark(#dfe5e2,#1d3328);--mist:light-dark(#eafaf2,#0c2117);--g:#00a862;--P:light-dark(#2f4bd8,#7f95ff);--D:light-dark(#e07a2e,#ffa766);--R:light-dark(#c23b6b,#ff7aa8);--I:light-dark(#7b818c,#93a39a);--H:light-dark(#6b5a2e,#cbb06a);--S:var(--g)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;line-height:1.08;margin:0}
+h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:10px}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--mute);max-width:68ch;margin:0 0 22px}
+small,.note{font-size:13px;color:var(--mute)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+#hero{background:var(--g);color:#04140c}
+#hero .wrap{display:grid;gap:28px}
+#hero h1{font-size:clamp(32px,5vw,54px);max-width:20ch}
+#hero p{max-width:62ch;margin:14px 0 0;font-size:17px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:0;border-top:2px solid #04140c}
+.kpi{padding:14px 16px 6px 0}
+.kpi b{display:block;font:500 clamp(34px,5vw,56px)/1 "Space Grotesk",sans-serif}
+.kpi span{font-size:14px;display:block;margin-top:6px}
+.inc{background:#ffffffd9;color:#0b0b10;border-radius:10px;padding:16px}
+.bar{display:flex;height:46px;border-radius:6px;overflow:hidden;background:#e5ece8}
+.bar i{display:block;height:100%;transition:width .3s}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px}
+.leg span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #04140c;background:transparent;color:#04140c;font-weight:600}
+.presets button[aria-pressed=true]{background:#04140c;color:#fff}
+</style>
+<header id="hero" class="band">
+ <div class="wrap">
+  <div>
+   <h1 id="headline">Dari setiap Rp100 penghasilan keluarga, Rp15 kembali ke kas negara dan daerah</h1>
+   <p id="sub">Pegawai tidak hanya membayar PPh 21 di slip gaji. Sebagian besar beban justru terselip di harga barang, struk restoran, tiket bioskop, token listrik, SPBU, dan STNK. Ubah angka di bawah untuk melihat jejak pajak keluarga Anda.</p>
+  </div>
+  <div class="kpis">
+   <div class="kpi"><b id="k1">0%</b><span>Tarif efektif pajak (pusat dan daerah) terhadap penghasilan bruto</span></div>
+   <div class="kpi"><b id="k2">0%</b><span>Ditambah retribusi, PNBP, dan sumbangan wajib</span></div>
+   <div class="kpi"><b id="k3">0%</b><span>Ditambah iuran wajib pegawai (BPJS dan lainnya)</span></div>
+   <div class="kpi"><b id="k4">0%</b><span>Porsi beban yang tersembunyi di harga, tidak tampak sebagai pajak</span></div>
+  </div>
+  <div class="inc">
+   <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;margin-bottom:8px"><strong>Ke mana penghasilan bruto setahun mengalir</strong><span id="incTot"></span></div>
+   <div class="bar" id="bar"></div>
+   <div class="leg" id="leg"></div>
+  </div>
+  <div class="presets" role="group" aria-label="Contoh profil">
+   <button id="pr0" aria-pressed="true">Pegawai swasta K/2</button>
+   <button id="pr1" aria-pressed="false">ASN K/2 (PPh 21 ditanggung APBN)</button>
+   <button id="pr2" aria-pressed="false">Lajang TK/0 kota besar</button>
+  </div>
+  <small style="color:#04140c">Angka awal adalah contoh keluarga ilustratif, bukan data riil. Tarif daerah memakai asumsi yang bisa Anda ubah.</small>
+ </div>
+</header>
+
+<style>
+#sim .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:960px){#sim .wrap{grid-template-columns:minmax(0,380px) minmax(0,1fr)}#side{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;padding-right:6px}}
+details{border-bottom:1px solid var(--line)}
+summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer;font-family:"Space Grotesk",sans-serif;font-size:18px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:4px 10px;align-items:center;padding:6px 0}
+.f label{font-size:14px;line-height:1.3}
+.f label small{display:block;font-size:13px}
+.f input[type=number],.f select{width:100%;min-height:44px;font:16px Inter,sans-serif;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:right}
+.f select{text-align:left}
+.f input[type=checkbox]{width:24px;height:24px;justify-self:end;accent-color:var(--g)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tools button{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--mist);color:var(--ink)}
+</style>
+<section id="sim" class="band">
+ <div class="wrap">
+  <aside id="side">
+   <h2>Parameter keluarga</h2>
+   <p class="note">Angka dalam rupiah. Belanja diisi per bulan kecuali disebut lain. Harga belanja diisi sudah termasuk pajak, seperti yang Anda bayar di kasir.</p>
+   <form id="form" onsubmit="return false"></form>
+   <div class="tools"><button id="copy" type="button">Salin ringkasan</button><button id="reset" type="button">Kembali ke contoh</button></div>
+   <small id="copied" aria-live="polite"></small>
+  </aside>
+
+  <div id="main">
+<style>
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin-top:6px}
+.st{background:var(--mist);border-radius:10px;padding:14px;position:relative}
+.st h3{font-size:19px}
+.st .amt{font:500 26px/1.1 "Space Grotesk",sans-serif;margin:6px 0 2px}
+.st .pc{font-size:13px;color:var(--mute)}
+.st ul{list-style:none;margin:10px 0 0;padding:0;font-size:13px}
+.st li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px solid var(--line)}
+.st li span:last-child{white-space:nowrap}
+.st .q{font-size:13px;color:var(--mute);margin:2px 0 0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+</style>
+   <h2>Siklus uang keluarga dan titik pajaknya</h2>
+   <p class="lead">Setiap tahap perjalanan uang, dari diterima sampai dipindahtangankan, punya pungutannya sendiri. Warna titik menunjukkan siapa pemungutnya.</p>
+   <div class="flow" id="flow"></div>
+   <div class="leg" style="margin-top:12px">
+    <span style="--c:var(--P)">Pajak pusat (DJP, DJBC)</span><span style="--c:var(--D)">Pajak daerah (provinsi, kabupaten, kota)</span><span style="--c:var(--R)">Retribusi, PNBP, sumbangan wajib</span><span style="--c:var(--I)">Iuran wajib</span>
+   </div>
+
+<style>
+.rows{margin-top:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.row .n{font-size:14px}
+.row .v{font-size:14px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.row .t{grid-column:1/-1;height:10px;background:var(--mist);border-radius:3px;overflow:hidden}
+.row .t i{display:block;height:100%}
+.layers{display:grid;gap:8px;margin:8px 0 6px}
+.ly{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:14px}
+.ly .t{height:26px;background:var(--mist);border-radius:4px;overflow:hidden;display:flex}
+.ly .t i{height:100%;display:block}
+.ly b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.ly{grid-template-columns:minmax(0,1fr) 60px}.ly .t{grid-column:1/-1;grid-row:2}}
+</style>
+   <h2 style="margin-top:48px">Tarif efektif berlapis</h2>
+   <p class="lead">Tarif efektif adalah total pungutan dibagi penghasilan bruto tunai setahun (gaji, THR atau bonus, dan bunga). Setiap lapis menambahkan jenis pungutan yang secara hukum bukan pajak, tetapi tetap mengurangi daya beli keluarga.</p>
+   <div class="layers" id="layers"></div>
+   <p class="note" id="layNote"></p>
+
+   <h2 style="margin-top:48px">Rincian per jenis pungutan</h2>
+   <p class="lead" id="rowsLead">Diurutkan dari yang terbesar.</p>
+   <div class="rows" id="rows"></div>
+
+<style>
+#chartBox{margin-top:8px}
+#chart{width:100%;height:320px;display:block}
+#chart text{font:13px Inter,sans-serif;fill:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:14px;margin:6px 0}
+.ctl input[type=range]{width:180px;accent-color:var(--g);min-height:44px}
+</style>
+   <h2 style="margin-top:48px">Progresif di PPh, regresif di konsumsi?</h2>
+   <p class="lead">Grafik ini menggeser gaji dari Rp4 juta sampai Rp60 juta per bulan dengan pola belanja dan aset yang ikut berubah mengikuti elastisitas di bawah. PPh naik seiring penghasilan, sedangkan pajak atas konsumsi cenderung turun porsinya ketika belanja tumbuh lebih lambat dari gaji.</p>
+   <div class="ctl"><label for="elas">Elastisitas belanja terhadap gaji</label><input type="range" id="elas" min="0.3" max="1" step="0.05" value="0.7"><b id="elasV">0,70</b><small>Asumsi. Nilai 1 berarti belanja naik sebanding dengan gaji.</small></div>
+   <div id="chartBox"><svg id="chart" role="img" aria-label="Grafik tarif efektif terhadap gaji bulanan"></svg></div>
+  </div>
+ </div>
+</section>
+
+<style>
+#policy{background:var(--mist)}
+.pol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 28px;margin-top:10px}
+.pol div{border-top:2px solid var(--ink);padding-top:10px}
+.pol h3{font-size:19px;margin-bottom:6px}
+.pol p{margin:0;font-size:15px}
+</style>
+<section id="policy" class="band">
+ <div class="wrap">
+  <h2>Bahan evaluasi kebijakan yang membangun</h2>
+  <p class="lead">Temuan di bawah dihitung dari skenario yang sedang tampil. Ini ditujukan sebagai pertanyaan kebijakan berbasis angka, bukan kesimpulan final. Kesimpulan yang kuat memerlukan data rumah tangga riil, misalnya Susenas BPS, dan tarif perda setempat.</p>
+  <div class="pol">
+   <div><h3>Transparansi pajak di titik bayar</h3><p id="p1"></p></div>
+   <div><h3>Indeksasi PTKP</h3><p id="p2"></p></div>
+   <div><h3>Keseimbangan pusat dan daerah</h3><p id="p3"></p></div>
+   <div><h3>Pajak konsumsi dan keadilan vertikal</h3><p id="p4"></p></div>
+   <div><h3>Disparitas tarif antardaerah</h3><p>Keluarga dengan pola hidup identik bisa menanggung PKB, PBJT listrik, PBBKB, dan PBB-P2 berbeda hanya karena domisili, karena tarifnya ditetapkan perda dalam batas UU HKPD. Satu portal tarif pajak daerah nasional yang terbarui akan memudahkan warga membandingkan dan mengawasi.</p></div>
+   <div><h3>Retribusi dan kualitas layanan</h3><p id="p6"></p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+#notes ul{padding-left:20px;margin:6px 0 0}
+#notes li{margin:4px 0;font-size:15px}
+#notes .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px 40px}
+</style>
+<section id="notes" class="band">
+ <div class="wrap">
+  <h2>Asumsi, batasan, dan dasar hukum</h2>
+  <div class="cols">
+   <div>
+    <h3>Cara hitung utama</h3>
+    <ul>
+     <li>PPh 21 disetahunkan: bruto (gaji, THR atau bonus, premi JKK, JKM, dan BPJS Kesehatan yang dibayar pemberi kerja) dikurangi biaya jabatan 5% (maksimal Rp6 juta), iuran JHT 2% dan JP 1% pegawai, dan PTKP. Tarif Pasal 17: 5%, 15%, 25%, 30%, 35%.</li>
+     <li>Mode ASN: PPh 21 atas penghasilan tetap dan teratur ditanggung APBN (PP 80/2010), sehingga tidak dihitung sebagai beban keluarga.</li>
+     <li>PPN barang dan jasa umum memakai tarif efektif 11% (12% × DPP 11/12, PMK 131/2024 dan PMK 11/2025). Pajak yang terkandung dalam harga dihitung 11/111 dari belanja.</li>
+     <li>PBJT dihitung tarif/(100 + tarif) dari pembayaran, karena harga sudah termasuk pajak. Tarif maksimal 10%, khusus karaoke, diskotek, kelab malam, bar, dan spa 40% sampai 75%.</li>
+     <li>BBM: porsi pajak = (PBBKB + 11%)/(1 + PBBKB + 11%) dari pengeluaran, pendekatan kasar.</li>
+     <li>Rokok: porsi pajak dalam harga diisi sendiri (bawaan 60%), dibagi menjadi cukai sekitar 77%, PPN hasil tembakau sekitar 15%, dan pajak rokok daerah sekitar 8%, mengikuti struktur tarif PMK 97/2024 yang tidak dinaikkan pada 2026.</li>
+     <li>PKB dan opsen: NJKB × tarif PKB, ditambah opsen 66%. BBNKB dan opsen: NJKB kendaraan baru × tarif BBNKB × 1,66. BPHTB: 5% × (NPOP − NPOPTKP Rp80 juta).</li>
+     <li>PBB-P2: (NJOP − NJOPTKP Rp10 juta) × tarif efektif yang Anda isi.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Batasan</h3>
+    <ul>
+     <li>Tarif daerah berbeda per perda. Angka bawaan adalah asumsi ilustratif, bukan tarif daerah tertentu.</li>
+     <li>Beban tersembunyi berupa pergeseran PPh Badan dan PPN masukan yang tidak dapat dikreditkan ke harga konsumen tidak dihitung, kecuali Anda mengisi parameter eksperimen di bagian Pajak tersembunyi.</li>
+     <li>PPnBM yang melekat pada harga mobil, bea masuk barang kiriman, dan PPh final atas transaksi penjualan aset tidak dimasukkan dalam simulasi tahunan.</li>
+     <li>Iuran wajib memberi manfaat balik kepada peserta (jaminan hari tua, pensiun, kesehatan), sehingga sifatnya berbeda dari pajak. Karena itu disajikan sebagai lapis tersendiri.</li>
+     <li>Plafon upah JP dan BPJS Kesehatan memakai pendekatan Rp10,5 juta dan Rp12 juta.</li>
+     <li>Simulasi ini edukatif, bukan pendapat hukum dan bukan penghitungan resmi kewajiban pajak.</li>
+    </ul>
+    <h3 style="margin-top:16px">Dasar hukum utama</h3>
+    <ul>
+     <li>UU PPh, UU PPN, dan UU KUP sebagaimana diubah UU 7/2021 (HPP); PP 58/2023 dan PMK 168/2023 (PPh 21); PP 80/2010 (PPh 21 ASN).</li>
+     <li>PMK 131/2024 dan PMK 11/2025 (DPP nilai lain PPN); PP 49/2022 (fasilitas PPN listrik rumah tangga, air, kebutuhan pokok).</li>
+     <li>UU 1/2022 (HKPD) dan PP 35/2023: PBJT, PKB, BBNKB, opsen, PBB-P2, BPHTB, PBBKB, pajak rokok, retribusi.</li>
+     <li>UU Cukai dan PMK 97/2024 (tarif cukai hasil tembakau); UU 10/2020 (bea meterai); PP 76/2020 (PNBP Polri); UU 34/1964 (SWDKLLJ).</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+#foot{background:#04140c;color:#e7f4ec}
+#foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 28px;align-items:baseline}
+#foot strong{font:500 22px "Space Grotesk",sans-serif}
+#foot p{margin:0;font-size:14px;max-width:70ch;color:#b9d2c4}
+</style>
+<footer id="foot" class="band">
+ <div class="wrap">
+  <strong>© 2026 RumahPajak</strong>
+  <p>Hak cipta atas desain, metodologi, teks, dan kode halaman ini dilindungi undang-undang (UU 28/2014 tentang Hak Cipta). Boleh dikutip untuk keperluan edukasi, penelitian, dan diskusi kebijakan dengan menyebut sumber "RumahPajak". Penggandaan, modifikasi, atau penggunaan komersial memerlukan izin tertulis. Teks peraturan perundang-undangan yang dirujuk adalah milik publik.</p>
+ </div>
+</footer>
+
+<script>
+/* © 2026 RumahPajak. Hak cipta dilindungi undang-undang. */
+{
+const $=id=>document.getElementById(id);
+const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const jt=n=>{const a=Math.abs(n);return a>=1e9?'Rp'+(n/1e9).toLocaleString('id-ID',{maximumFractionDigits:2})+' M':a>=1e6?'Rp'+(n/1e6).toLocaleString('id-ID',{maximumFractionDigits:2})+' jt':rp(n)};
+const pc=(x,d=1)=>(x*100).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+
+const G=[
+ {t:'Penghasilan',open:1,f:[
+  ['gaji','Gaji bruto per bulan',15000000,500000],
+  ['bonus','THR dan bonus setahun',1,0.5,'dalam kali gaji bulanan'],
+  ['kawin','Status',['K','TK'],0,'K = kawin, TK = tidak kawin'],
+  ['tang','Jumlah tanggungan',2,1,'maksimal 3 untuk PTKP'],
+  ['asn','ASN, PPh 21 ditanggung APBN',false],
+  ['premi','Premi JKK, JKM, BPJS Kes pemberi kerja masuk bruto',true],
+  ['dep','Saldo deposito',50000000,1000000],
+  ['rate','Bunga deposito per tahun (%)',4,0.25]]},
+ {t:'Belanja rumah tangga',open:1,f:[
+  ['ppn','Barang dan jasa kena PPN',5000000,100000,'ritel, elektronik, pakaian, pulsa, bengkel'],
+  ['bebas','Belanja bebas PPN',3000000,100000,'sembako, sekolah, layanan kesehatan'],
+  ['dig','Langganan digital luar negeri',200000,10000,'streaming, aplikasi (PPN PMSE)'],
+  ['bbm','BBM',1500000,50000],
+  ['pbbkb','Tarif PBBKB (%)',5,0.5,'perda, maksimal 10%'],
+  ['rokok','Rokok',0,50000],
+  ['prokok','Porsi pajak dalam harga rokok (%)',60,1,'estimasi'],
+  ['listrik','Tagihan listrik sebelum pajak',1000000,50000],
+  ['tlist','Tarif PBJT listrik (%)',5,0.5,'perda, maksimal 10%'],
+  ['daya','Daya di atas 6.600 VA (kena PPN)',false]]},
+ {t:'Makan di luar, hiburan, parkir',open:1,f:[
+  ['resto','Makan di restoran',1500000,50000],
+  ['tresto','Tarif PBJT makanan minuman (%)',10,1],
+  ['bios','Bioskop, konser, pertunjukan',400000,25000],
+  ['rekr','Taman rekreasi, kolam renang, gym',250000,25000],
+  ['thib','Tarif PBJT hiburan umum (%)',10,1],
+  ['kar','Karaoke, spa, kelab',0,50000],
+  ['tkar','Tarif PBJT hiburan khusus (%)',40,5,'40% sampai 75%'],
+  ['hotel','Hotel per tahun',4000000,250000],
+  ['thotel','Tarif PBJT perhotelan (%)',10,1],
+  ['pg','Parkir gedung atau mal',300000,10000],
+  ['tparkir','Tarif PBJT parkir (%)',10,1],
+  ['pj','Parkir tepi jalan (retribusi)',100000,5000]]},
+ {t:'Aset yang dimiliki',f:[
+  ['njop','NJOP rumah',800000000,10000000],
+  ['tpbb','Tarif efektif PBB-P2 (%)',0.2,0.05,'perda, maksimal 0,5%'],
+  ['mobil','NJKB mobil',200000000,5000000,'isi 0 bila tidak ada'],
+  ['motor','NJKB motor',15000000,1000000],
+  ['tpkb','Tarif PKB (%)',1,0.1,'perda, maksimal 1,2% kepemilikan pertama'],
+  ['sampah','Retribusi sampah per bulan',25000,5000],
+  ['met','Dokumen bermeterai per tahun',5,1]]},
+ {t:'Transaksi aset tahun ini',f:[
+  ['baru','NJKB kendaraan baru dibeli',0,5000000],
+  ['tbbn','Tarif BBNKB (%)',12,0.5,'perda, maksimal 12%'],
+  ['npop','Harga rumah dibeli (NPOP)',0,10000000]]},
+ {t:'Iuran wajib dan eksperimen',f:[
+  ['iur','Hitung iuran wajib pegawai',true,null,'JHT 2%, JP 1%, BPJS Kes 1%'],
+  ['tap','Tapera 2,5%',false,null,'status regulasi perlu dicek'],
+  ['hid','Pajak tersembunyi dalam harga (% belanja)',0,0.5,'eksperimen: pergeseran PPh Badan']]}
+];
+const DEF={};G.forEach(g=>g.f.forEach(f=>DEF[f[0]]=Array.isArray(f[2])?f[2][0]:f[2]));
+const PRE=[{},{asn:true},{kawin:'TK',tang:0,gaji:9000000,dep:10000000,ppn:3000000,bebas:1500000,dig:150000,bbm:600000,listrik:400000,resto:1800000,bios:300000,rekr:150000,hotel:2000000,pg:250000,pj:60000,njop:0,mobil:0,motor:20000000,sampah:0,met:2,rokok:600000}];
+
+$('form').innerHTML=G.map(g=>`<details${g.open?' open':''}><summary>${g.t}</summary>${g.f.map(([id,l,v,s,h])=>{
+ const lab=`<label for="${id}">${l}${h?`<small>${h}</small>`:''}</label>`;
+ if(Array.isArray(v))return `<div class="f">${lab}<select id="${id}">${v.map(o=>`<option>${o}</option>`).join('')}</select></div>`;
+ if(typeof v==='boolean')return `<div class="f">${lab}<input type="checkbox" id="${id}"${v?' checked':''}></div>`;
+ return `<div class="f">${lab}<input type="number" inputmode="decimal" id="${id}" value="${v}" step="${s}" min="0"></div>`}).join('')}</details>`).join('');
+
+const read=()=>{const p={};for(const k in DEF){const e=$(k);p[k]=e.type==='checkbox'?e.checked:e.tagName==='SELECT'?e.value:Math.max(0,+e.value||0)}p.elas=+$('elas').value;return p};
+const prog=x=>{let t=0,lo=0;for(const[hi,r]of[[60e6,.05],[250e6,.15],[500e6,.25],[5e9,.3],[1/0,.35]]){if(x>lo)t+=(Math.min(x,hi)-lo)*r;lo=hi}return t};
+const inc=(x,t)=>x*t/(100+t);
+
+function calc(p){
+ const g=p.gaji,cash=g*12+g*p.bonus;
+ const prem=p.premi?12*(.0054*g+.04*Math.min(g,12e6)):0;
+ const jht=12*.02*g,jp=12*.01*Math.min(g,10.5e6),kes=12*.01*Math.min(g,12e6),tap=p.tap?12*.025*g:0;
+ const bruto=cash+prem,bj=Math.min(.05*bruto,6e6),neto=bruto-bj-jht-jp;
+ const ptkp=54e6+(p.kawin==='K'?4.5e6:0)+Math.min(3,Math.floor(p.tang))*4.5e6;
+ const pkp=Math.floor(Math.max(0,neto-ptkp)/1000)*1000,pph=prog(pkp);
+ const bunga=p.dep*p.rate/100,income=cash+bunga;
+ const b=(1+p.pbbkb/100+.11),rk=12*p.rokok*p.prokok/100;
+ const spend=12*(p.ppn+p.bebas+p.dig+p.bbm+p.rokok+p.listrik*(1+p.tlist/100+(p.daya?.11:0))+p.resto+p.bios+p.rekr+p.kar+p.pg+p.pj)+p.hotel;
+ const pkb=(p.mobil+p.motor)*p.tpkb/100;
+ const I=[
+  ['PPh 21 atas gaji','P','earn',p.asn?0:pph,'slip','UU PPh Ps. 17; PP 58/2023'],
+  ['PPh final bunga deposito','P','save',p.dep>7.5e6?.2*bunga:0,'slip','PP 131/2000, tarif 20%'],
+  ['PPN barang dan jasa','P','spend',12*p.ppn*11/111,'hid','UU PPN; PMK 131/2024'],
+  ['PPN PMSE langganan digital','P','spend',12*p.dig*11/111,'hid','UU PPN Ps. 4 (1) huruf e'],
+  ['PPN listrik di atas 6.600 VA','P','spend',p.daya?12*p.listrik*.11:0,'bill','PP 49/2022'],
+  ['PPN dalam harga BBM','P','spend',12*p.bbm*.11/b,'hid','UU PPN'],
+  ['Cukai hasil tembakau','P','spend',rk*.774,'hid','UU Cukai; PMK 97/2024'],
+  ['PPN hasil tembakau','P','spend',rk*.148,'hid','UU PPN; PMK 11/2025'],
+  ['Bea meterai','P','spend',p.met*1e4,'bill','UU 10/2020'],
+  ['PBJT makanan dan minuman','D','spend',inc(12*p.resto,p.tresto),'bill','UU HKPD Ps. 50 sd. 58'],
+  ['PBJT hiburan umum (bioskop, rekreasi)','D','spend',inc(12*(p.bios+p.rekr),p.thib),'hid','UU HKPD Ps. 55, 58'],
+  ['PBJT hiburan khusus (karaoke, spa)','D','spend',inc(12*p.kar,p.tkar),'hid','UU HKPD Ps. 58 (2)'],
+  ['PBJT perhotelan','D','spend',inc(p.hotel,p.thotel),'bill','UU HKPD Ps. 53'],
+  ['PBJT jasa parkir','D','spend',inc(12*p.pg,p.tparkir),'hid','UU HKPD Ps. 54'],
+  ['PBJT tenaga listrik (eks PPJ)','D','spend',12*p.listrik*p.tlist/100,'bill','UU HKPD Ps. 52; PP 4/2023'],
+  ['PBBKB dalam harga BBM','D','spend',12*p.bbm*(p.pbbkb/100)/b,'hid','UU HKPD Ps. 19 sd. 22'],
+  ['Pajak rokok','D','spend',rk*.078,'hid','UU HKPD Ps. 26 sd. 30'],
+  ['PKB','D','own',pkb,'bill','UU HKPD Ps. 6 sd. 11'],
+  ['Opsen PKB 66%','D','own',pkb*.66,'bill','UU HKPD Ps. 81 sd. 83'],
+  ['PBB-P2','D','own',Math.max(0,p.njop-1e7)*p.tpbb/100,'bill','UU HKPD Ps. 38 sd. 43'],
+  ['BBNKB dan opsen','D','move',p.baru*p.tbbn/100*1.66,'bill','UU HKPD Ps. 12 sd. 15, 83'],
+  ['BPHTB','D','move',Math.max(0,p.npop-8e7)*.05,'bill','UU HKPD Ps. 44 sd. 49'],
+  ['Retribusi parkir tepi jalan','R','spend',12*p.pj,'bill','UU HKPD Ps. 88'],
+  ['Retribusi sampah','R','own',12*p.sampah,'bill','UU HKPD Ps. 88'],
+  ['PNBP STNK dan SWDKLLJ','R','own',(p.mobil>0?193000:0)+(p.motor>0?60000:0),'bill','PP 76/2020; UU 34/1964'],
+  ['Iuran JHT 2%','I','earn',p.iur?jht:0,'slip','PP 46/2015'],
+  ['Iuran JP 1%','I','earn',p.iur?jp:0,'slip','PP 45/2015'],
+  ['Iuran BPJS Kesehatan 1%','I','earn',p.iur?kes:0,'slip','Perpres 82/2018'],
+  ['Tapera 2,5%','I','earn',p.iur?tap:0,'slip','UU 4/2016'],
+  ['Pajak tersembunyi dalam harga (asumsi)','H','spend',spend*p.hid/100,'hid','Eksperimen']
+ ].map(([n,l,s,v,see,law])=>({n,l,s,v,see,law}));
+ const sum=f=>I.filter(f).reduce((a,x)=>a+x.v,0);
+ const P=sum(x=>x.l==='P'),D=sum(x=>x.l==='D'),R=sum(x=>x.l==='R'),Iu=sum(x=>x.l==='I'),H=sum(x=>x.l==='H');
+ const tax=P+D,hidden=sum(x=>x.see==='hid'&&x.l!=='I');
+ const pphT=I[0].v+I[1].v;
+ return {I,P,D,R,Iu,H,tax,income,cash,bunga,pph,pkp,ptkp,spend,hidden,pphT,cons:tax-pphT,
+  t1:tax/income,t2:(tax+R)/income,t3:(tax+R+Iu)/income,t4:(tax+R+Iu+H)/income,hidShare:hidden/(tax+R+H||1)};
+}
+
+const C={P:'var(--P)',D:'var(--D)',R:'var(--R)',I:'var(--I)',H:'var(--H)',S:'var(--S)'};
+const ST=[['earn','Memperoleh','Gaji, THR, bonus'],['save','Menyimpan','Deposito, tabungan'],['spend','Membelanjakan','Harga, struk, tiket, SPBU'],['own','Memiliki','Rumah, kendaraan'],['move','Memindahkan','Beli rumah, kendaraan baru']];
+let last;
+
+function render(){
+ const p=read(),r=calc(p);last=r;
+ const rest=Math.max(0,r.income-r.tax-r.R-r.Iu-r.H);
+ $('headline').textContent=`Dari setiap Rp100 penghasilan keluarga, Rp${(r.t2*100).toLocaleString('id-ID',{maximumFractionDigits:1})} kembali ke kas negara dan daerah`;
+ $('k1').textContent=pc(r.t1);$('k2').textContent=pc(r.t2);$('k3').textContent=pc(r.t3);$('k4').textContent=pc(r.hidShare,0);
+ $('incTot').textContent='Bruto tunai '+jt(r.income)+' setahun';
+ const seg=[['P','Pajak pusat',r.P],['D','Pajak daerah',r.D],['R','Retribusi dan PNBP',r.R],['I','Iuran wajib',r.Iu],['H','Tersembunyi (asumsi)',r.H],['S','Tersisa untuk keluarga',rest]].filter(x=>x[2]>0);
+ $('bar').innerHTML=seg.map(([k,n,v])=>`<i title="${n}" style="width:${v/r.income*100}%;background:${C[k]}"></i>`).join('');
+ $('leg').innerHTML=seg.map(([k,n,v])=>`<span style="--c:${C[k]}">${n} ${jt(v)} (${pc(v/r.income)})</span>`).join('');
+
+ $('flow').innerHTML=ST.map(([k,n,d])=>{const it=r.I.filter(x=>x.s===k&&x.v>0).sort((a,b)=>b.v-a.v),t=it.reduce((a,x)=>a+x.v,0);
+  return `<div class="st"><h3>${n}</h3><p class="q">${d}</p><div class="amt">${jt(t)}</div><div class="pc">${pc(t/r.income)} dari penghasilan</div><ul>${it.map(x=>`<li><span><i class="dot" style="background:${C[x.l]}"></i>${x.n}</span><span>${jt(x.v)}</span></li>`).join('')||'<li><span>Tidak ada pada skenario ini</span></li>'}</ul></div>`}).join('');
+
+ const L=[['Pajak pusat dan daerah',r.t1,[['P',r.P],['D',r.D]]],['Ditambah retribusi, PNBP',r.t2,[['P',r.P],['D',r.D],['R',r.R]]],['Ditambah iuran wajib',r.t3,[['P',r.P],['D',r.D],['R',r.R],['I',r.Iu]]]];
+ if(r.H>0)L.push(['Ditambah pajak tersembunyi (asumsi)',r.t4,[['P',r.P],['D',r.D],['R',r.R],['I',r.Iu],['H',r.H]]]);
+ const mx=Math.max(...L.map(x=>x[1]),.01)*1.1;
+ $('layers').innerHTML=L.map(([n,t,s])=>`<div class="ly"><span>${n}</span><div class="t">${s.map(([k,v])=>`<i style="width:${v/r.income/mx*100}%;background:${C[k]}"></i>`).join('')}</div><b>${pc(t)}</b></div>`).join('');
+ $('layNote').textContent=`PPh langsung ${jt(r.pphT)} (${pc(r.pphT/r.income)}), pajak atas konsumsi dan aset ${jt(r.cons)} (${pc(r.cons/r.income)}). Pajak yang melekat pada belanja setara ${pc(r.spend?r.I.filter(x=>x.s==='spend'&&(x.l==='P'||x.l==='D')).reduce((a,x)=>a+x.v,0)/r.spend:0)} dari total belanja ${jt(r.spend)}.`+(p.asn?` Mode ASN: PPh 21 sebesar ${jt(r.pph)} ditanggung APBN dan tidak dihitung sebagai beban keluarga.`:'');
+
+ const rows=r.I.filter(x=>x.v>0).sort((a,b)=>b.v-a.v),top=rows[0]?.v||1;
+ const lv={P:'Pusat',D:'Daerah',R:'Retribusi atau PNBP',I:'Iuran',H:'Asumsi'},sv={slip:'tampak di slip atau bukti potong',bill:'tampak di tagihan atau struk',hid:'tersembunyi di harga'};
+ $('rows').innerHTML=rows.map(x=>`<div class="row"><span class="n"><i class="dot" style="background:${C[x.l]}"></i>${x.n} <small>${lv[x.l]}, ${sv[x.see]}, ${x.law}</small></span><span class="v">${rp(x.v)} <small>${pc(x.v/r.income,2)}</small></span><div class="t"><i style="width:${x.v/top*100}%;background:${C[x.l]}"></i></div></div>`).join('');
+ $('rowsLead').textContent=`${rows.length} pungutan aktif pada skenario ini, diurutkan dari yang terbesar. Total seluruh pungutan ${jt(r.tax+r.R+r.Iu+r.H)} setahun, atau ${jt((r.tax+r.R+r.Iu+r.H)/12)} per bulan.`;
+
+ const big=rows.find(x=>x.see==='hid');
+ $('p1').textContent=`Pada skenario ini ${pc(r.hidShare,0)} beban pajak dan retribusi tidak tampak sebagai pajak di titik bayar`+(big?`, terbesar ${big.n} sebesar ${jt(big.v)}`:'')+`. Mencantumkan komponen pajak di struk SPBU, tiket bioskop, dan harga eceran akan meningkatkan kesadaran fiskal warga dan akuntabilitas penggunaannya.`;
+ $('p2').textContent=`PTKP Rp54 juta berlaku sejak 2016 (PMK 101/2016). Pada skenario ini PTKP ${jt(r.ptkp)} menyisakan PKP ${jt(r.pkp)}. Tanpa indeksasi berkala, kenaikan gaji nominal yang hanya mengejar inflasi tetap menambah PPh riil (bracket creep). Kajian indeksasi PTKP dan lapisan tarif terhadap inflasi layak dibuka secara terbuka.`;
+ $('p3').textContent=`Pusat memungut ${jt(r.P)} (${pc(r.P/(r.tax||1),0)} dari total pajak) dan daerah ${jt(r.D)} (${pc(r.D/(r.tax||1),0)}). Dengan porsi daerah sebesar ini, laporan penggunaan pajak daerah yang mudah dibaca warga, misalnya per jenis pajak dan per layanan, menjadi penting untuk membangun kepatuhan sukarela.`;
+ $('p6').textContent=`Retribusi dan PNBP pada skenario ini ${jt(r.R)} setahun. Berbeda dari pajak, retribusi menuntut kontraprestasi langsung. Karcis resmi untuk parkir tepi jalan, standar layanan pengangkutan sampah, dan publikasi realisasi retribusi adalah ukuran yang wajar untuk dievaluasi.`;
+ drawChart(p,r);
+}
+
+function drawChart(p,r0){
+ const svg=$('chart'),W=svg.clientWidth||600,H=320,m={l:46,r:14,t:14,b:38};
+ const sc=['ppn','bebas','dig','bbm','rokok','listrik','resto','bios','rekr','kar','hotel','pg','pj','njop','mobil','motor','dep','sampah'];
+ const xs=[];for(let g=4e6;g<=60e6;g+=2e6)xs.push(g);
+ const pts=xs.map(g=>{const q={...p,gaji:g},f=(g/p.gaji)**p.elas;sc.forEach(k=>q[k]=p[k]*f);const r=calc(q);return [g,r.pphT/r.income,r.cons/r.income,r.t2]});
+ const ym=Math.max(.05,...pts.map(x=>x[3]))*1.12;
+ const X=g=>m.l+(g-4e6)/(56e6)*(W-m.l-m.r),Y=v=>m.t+(1-v/ym)*(H-m.t-m.b);
+ const line=(i,c,w)=>`<path d="${pts.map((x,j)=>(j?'L':'M')+X(x[0]).toFixed(1)+' '+Y(x[i]).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+ let s='';const step=ym>.3?.1:.05;
+ for(let v=0;v<=ym;v+=step)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${Math.round(v*100)}%</text>`;
+ const tk=W<500?[4e6,20e6,40e6,60e6]:[4e6,10e6,20e6,30e6,40e6,50e6,60e6];
+ tk.forEach(g=>s+=`<text x="${X(g)}" y="${H-14}" text-anchor="middle">${g/1e6} jt</text>`);
+ s+=line(3,'var(--ink)',2.5)+line(1,'var(--P)',2.5)+line(2,'var(--D)',2.5);
+ const cx=Math.min(60e6,Math.max(4e6,p.gaji));
+ s+=`<line x1="${X(cx)}" x2="${X(cx)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--g)" stroke-dasharray="4 4"/>`;
+ const lp=pts[pts.length-1],lab=[[3,'Total',`var(--ink)`],[1,'PPh',`var(--P)`],[2,'Konsumsi dan aset',`var(--D)`]].map(([i,t,c])=>({y:Y(lp[i]),t,c})).sort((a,b)=>a.y-b.y);
+ for(let i=1;i<lab.length;i++)if(lab[i].y-lab[i-1].y<16)lab[i].y=lab[i-1].y+16;
+ lab.forEach(l=>s+=`<text x="${W-m.r-4}" y="${l.y-6}" text-anchor="end" style="fill:${l.c};font-weight:600">${l.t}</text>`);
+ s+=`<text x="${X(cx)+5}" y="${m.t+12}" style="fill:var(--g);font-weight:600">Skenario Anda</text>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+}
+
+function setVals(o){for(const k in DEF){const e=$(k),v=k in o?o[k]:DEF[k];if(e.type==='checkbox')e.checked=v;else e.value=v}}
+PRE.forEach((o,i)=>$('pr'+i).addEventListener('click',()=>{setVals(o);PRE.forEach((_,j)=>$('pr'+j).setAttribute('aria-pressed',j===i));render()}));
+$('reset').addEventListener('click',()=>$('pr0').click());
+$('form').addEventListener('input',render);$('form').addEventListener('change',render);
+$('elas').addEventListener('input',()=>{$('elasV').textContent=(+$('elas').value).toLocaleString('id-ID',{minimumFractionDigits:2});render()});
+$('copy').addEventListener('click',async()=>{const r=last,t=`Jejak pajak keluarga (simulasi)\nPenghasilan bruto tunai: ${rp(r.income)}\nPajak pusat: ${rp(r.P)}\nPajak daerah: ${rp(r.D)}\nRetribusi dan PNBP: ${rp(r.R)}\nIuran wajib: ${rp(r.Iu)}\nTarif efektif pajak: ${pc(r.t1)}\nTermasuk retribusi dan PNBP: ${pc(r.t2)}\nTermasuk iuran wajib: ${pc(r.t3)}\nPorsi tersembunyi di harga: ${pc(r.hidShare,0)}\n\nRincian:\n`+r.I.filter(x=>x.v>0).sort((a,b)=>b.v-a.v).map(x=>`${x.n}: ${rp(x.v)}`).join('\n')+'\n\nSumber: Simulator Jejak Pajak Keluarga, © 2026 RumahPajak';
+ try{await navigator.clipboard.writeText(t);$('copied').textContent='Ringkasan disalin.'}catch(e){$('copied').textContent='Browser menolak menyalin. Silakan pilih teks secara manual.'}});
+const ro=new ResizeObserver(()=>last&&drawChart(read(),last));ro.observe($('chartBox'));
+render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
